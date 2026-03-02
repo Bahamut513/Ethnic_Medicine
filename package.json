@@ -1,0 +1,15 @@
+{
+  "name": "ethnic-medicine",
+  "version": "1.0.0",
+  "description": "Ethnic Medicine Specimen Database",
+  "scripts": {
+    "build": "tailwindcss build -i ./src/input.css -o ./static/css/main.css --minify",
+    "dev": "tailwindcss build -i ./src/input.css -o ./static/css/main.css --watch"
+  },
+  "dependencies": {
+    "@tailwindcss/line-clamp": "^0.4.4"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

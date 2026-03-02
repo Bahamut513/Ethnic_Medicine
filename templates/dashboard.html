@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}个人中心 - 民药数智{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4">
+    
+    <div class="mb-8 border-b pb-4 flex justify-between items-end">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">我的数据中心</h1>
+            <p class="text-gray-500 mt-1">查看您的录入历史与审核状态</p>
+        </div>
+        <a href="/entry" class="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors shadow-sm">
+            <i class="fas fa-plus mr-1"></i> 新增录入
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">编号</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">名称</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">审核状态</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+                {% for item in items %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500">{{ item.ID }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{{ item.Name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {% if item.Type == 'herbarium' %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">腊叶</span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">药材</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        {% if item.AuditStatus == 'Approved' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i> 已通过
+                            </span>
+                        {% elif item.AuditStatus == 'Rejected' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                <i class="fas fa-times-circle mr-1"></i> 已驳回
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                <i class="fas fa-hourglass-half mr-1"></i> 审核中
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <a href="/detail/{{ item.Type }}/{{ item.ID }}" class="text-teal-600 hover:text-teal-900 mr-3">查看</a>
+                        
+                        {% if item.AuditStatus == 'Rejected' %}
+                            <a href="/entry" class="text-blue-600 hover:text-blue-900 mr-3" title="去新增一条数据">
+                                <i class="fas fa-redo"></i> 重录
+                            </a>
+                            
+                            <a href="/delete/{{ item.Type }}/{{ item.ID }}" 
+                               onclick="return confirm('确定要删除这条驳回记录吗？删除后不可恢复。');"
+                               class="text-red-600 hover:text-red-900 bg-red-50 px-2 py-1 rounded border border-red-100 transition-colors">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-16 text-center text-gray-400 border-dashed">
+                        <i class="fas fa-folder-open text-3xl mb-2 text-gray-300"></i>
+                        <p>暂无提交记录，快去录入数据吧！</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

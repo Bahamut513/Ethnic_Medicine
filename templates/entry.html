@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+
+{% block title %}数据录入 - 民药数智{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">数据录入中心</h1>
+        <p class="text-gray-500 mt-2">
+            请准确填写标本信息。带 <span class="text-red-500">*</span> 为必填项。
+            <br>
+            <span class="text-xs text-teal-600">提示：如果是系统未收录的新植物，请务必填写完整的科名和拉丁名。</span>
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="p-4 mb-6 rounded-lg border {{ 'bg-green-50 text-green-700 border-green-200' if category == 'success' else 'bg-red-50 text-red-700 border-red-200' }}">
+            <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }} mr-2"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="flex border-b border-gray-200 mb-8">
+        <button onclick="switchTab('herbarium')" id="btn-herbarium" class="px-6 py-3 text-teal-600 border-b-2 border-teal-600 font-medium transition-colors focus:outline-none">
+            <i class="fas fa-file-contract mr-2"></i>腊叶标本
+        </button>
+        <button onclick="switchTab('material')" id="btn-material" class="px-6 py-3 text-gray-500 border-b-2 border-transparent font-medium hover:text-teal-600 transition-colors focus:outline-none">
+            <i class="fas fa-flask mr-2"></i>药材标本
+        </button>
+    </div>
+
+    <!-- 腊叶标本表单 -->
+    <form id="form-herbarium" action="/entry/herbarium" method="POST" enctype="multipart/form-data" class="space-y-8 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+        
+        <div class="bg-teal-50/50 p-6 rounded-lg border border-teal-100">
+            <h3 class="text-lg font-bold text-teal-800 mb-4 flex items-center">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center mr-2 text-teal-600 text-sm">1</div>
+                物种信息
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="form-label">中文名 <span class="text-red-500">*</span></label>
+                    <input type="text" name="chinese_name" required class="input-field" placeholder="如：毛蕊花">
+                </div>
+                <div>
+                    <label class="form-label">学名 (拉丁名)</label>
+                    <input type="text" name="latin_name" class="input-field" placeholder="Verdaneum tapnar L">
+                </div>
+                <div>
+                    <label class="form-label">科名</label>
+                    <input type="text" name="family" class="input-field" placeholder="如：玄参科">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="section-title">
+                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2 text-gray-600 text-sm">2</div>
+                采集记录
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="form-label">采集号 (ID) <span class="text-red-500">*</span></label>
+                    <input type="text" name="specimen_id" required class="input-field font-mono" placeholder="Y-01-01-01-148">
+                </div>
+                <div>
+                    <label class="form-label">采集日期</label>
+                    <input type="date" name="date" class="input-field">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="form-label">采集人 (多人请用中文逗号分隔)</label>
+                    <input type="text" name="collectors" class="input-field" placeholder="如：冯景秋，李媚，苏国忠">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="form-label">采集地点</label>
+                    <input type="text" name="location" class="input-field" placeholder="四川省 雅江县 下渡沟前段">
+                </div>
+                <div>
+                    <label class="form-label">海拔 (米)</label>
+                    <input type="number" name="altitude" class="input-field" placeholder="2933">
+                </div>
+                <div>
+                    <label class="form-label">生境</label>
+                    <input type="text" name="habitat" class="input-field" placeholder="如：林缘、草地">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="section-title">
+                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2 text-gray-600 text-sm">3</div>
+                鉴定与药用
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="form-label">药材名 (别名)</label>
+                    <input type="text" name="medicinal_name" class="input-field" placeholder="如：蕊花">
+                </div>
+                <div>
+                    <label class="form-label">药用部位</label>
+                    <input type="text" name="part" class="input-field" placeholder="如：全草">
+                </div>
+                <div>
+                    <label class="form-label">标本份数</label>
+                    <input type="number" name="count" class="input-field" placeholder="1" min="1" value="1" oninput="validity.valid||(value='');">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="form-label">功能用途</label>
+                    <input type="text" name="usage" class="input-field" placeholder="如：消肿、止血、拔毒">
+                </div>
+                <div>
+                    <label class="form-label">鉴定人 (制定人)</label>
+                    <input type="text" name="identifier" class="input-field" placeholder="如：lijuan">
+                </div>
+                <div>
+                    <label class="form-label">鉴定日期</label>
+                    <input type="date" name="identify_date" class="input-field">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-lg border border-dashed border-gray-300">
+            <label class="block text-sm font-medium text-gray-700 mb-2">标本照片上传</label>
+            <input type="file" name="specimen_image" accept="image/*" id="herbarium-image"
+                   class="block w-full text-sm text-gray-500
+                          file:mr-4 file:py-2.5 file:px-4
+                          file:rounded-full file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-teal-600 file:text-white
+                          hover:file:bg-teal-700 transition-colors cursor-pointer"/>
+            <p class="text-xs text-gray-500 mt-2">支持 JPG, PNG 格式。建议上传清晰的扫描件或正拍图。</p>
+            <!-- 腊叶标本OCR按钮 -->
+            <button type="button" onclick="ocrRecognize('herbarium')" class="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                <i class="fas fa-magic mr-1"></i> 用OCR识别标本信息
+            </button>
+        </div>
+
+        <div class="pt-4">
+            <button type="submit" class="w-full bg-teal-600 text-white py-3.5 rounded-xl font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-500/30 flex justify-center items-center gap-2">
+                <i class="fas fa-check"></i> 提交腊叶标本数据
+            </button>
+        </div>
+    </form>
+
+    <!-- 药材标本表单 -->
+    <form id="form-material" action="/entry/material" method="POST" enctype="multipart/form-data" class="hidden space-y-8 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+        
+        <div class="bg-teal-50/50 p-6 rounded-lg border border-teal-100">
+            <h3 class="text-lg font-bold text-teal-800 mb-4 flex items-center">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center mr-2 text-teal-600 text-sm">1</div>
+                来源植物信息
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="form-label">植物中文名 <span class="text-red-500">*</span></label>
+                    <input type="text" name="plant_chinese_name" required class="input-field" placeholder="如：佛掌参">
+                </div>
+                <div>
+                    <label class="form-label">植物拉丁名</label>
+                    <input type="text" name="plant_latin_name" class="input-field" placeholder="Gymnadenia conopsea">
+                </div>
+                <div>
+                    <label class="form-label">科属</label>
+                    <input type="text" name="plant_family" class="input-field" placeholder="如：兰科">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="section-title">
+                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2 text-gray-600 text-sm">2</div>
+                药材详情
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="form-label">药材名称 (标签名) <span class="text-red-500">*</span></label>
+                    <input type="text" name="medicine_name" required class="input-field" placeholder="如：佛掌参">
+                </div>
+                <div>
+                    <label class="form-label">药材分类 <span class="text-red-500">*</span></label>
+                    <select name="category" class="input-field appearance-none bg-white">
+                        <option value="根及根茎类">根及根茎类</option>
+                        <option value="全草类">全草类</option>
+                        <option value="花及叶类">花及叶类</option>
+                        <option value="果实及种子类">果实及种子类</option>
+                        <option value="茎木类皮类">茎木类皮类</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">药材编号 <span class="text-red-500">*</span></label>
+                    <input type="text" name="material_id" required class="input-field font-mono" placeholder="如：YC-001">
+                </div>
+                <div>
+                    <label class="form-label">来源</label>
+                    <input type="text" name="source" class="input-field" placeholder="如：草药摊">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="form-label">功效</label>
+                    <textarea name="efficacy" rows="3" class="input-field py-3" placeholder="如：补肾益气，生精润肺..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-lg border border-dashed border-gray-300">
+            <label class="block text-sm font-medium text-gray-700 mb-2">药材照片上传</label>
+            <input type="file" name="material_image" accept="image/*" id="material-image"
+                   class="block w-full text-sm text-gray-500
+                          file:mr-4 file:py-2.5 file:px-4
+                          file:rounded-full file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-teal-600 file:text-white
+                          hover:file:bg-teal-700 transition-colors cursor-pointer"/>
+            <p class="text-xs text-gray-500 mt-2">支持 JPG, PNG 格式。建议上传清晰的扫描件或正拍图。</p>
+            <!-- 药材标本OCR按钮 -->
+            <button type="button" onclick="ocrRecognize('material')" class="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                <i class="fas fa-magic mr-1"></i> 用OCR识别标本信息
+            </button>
+        </div>
+
+        <div class="pt-4">
+            <button type="submit" class="w-full bg-teal-600 text-white py-3.5 rounded-xl font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-500/30 flex justify-center items-center gap-2">
+                <i class="fas fa-check"></i> 提交药材标本数据
+            </button>
+        </div>
+    </form>
+
+</div>
+
+<style>
+    /* 统一的输入框样式 */
+    .input-field {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background-color: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        outline: none;
+        transition: all 0.2s;
+        font-size: 0.95rem;
+        color: #1f2937;
+    }
+    .input-field:focus {
+        background-color: #fff;
+        border-color: #14b8a6;
+        box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+    }
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 0.375rem;
+    }
+    .section-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+</style>
+
+<script>
+    // 切换标签页
+    function switchTab(type) {
+        const formH = document.getElementById('form-herbarium');
+        const formM = document.getElementById('form-material');
+        const btnH = document.getElementById('btn-herbarium');
+        const btnM = document.getElementById('btn-material');
+
+        if (type === 'herbarium') {
+            formH.classList.remove('hidden');
+            formM.classList.add('hidden');
+            // 激活态样式
+            btnH.classList.add('text-teal-600', 'border-teal-600');
+            btnH.classList.remove('text-gray-500', 'border-transparent');
+            // 非激活态样式
+            btnM.classList.add('text-gray-500', 'border-transparent');
+            btnM.classList.remove('text-teal-600', 'border-teal-600');
+        } else {
+            formM.classList.remove('hidden');
+            formH.classList.add('hidden');
+            // 激活态样式
+            btnM.classList.add('text-teal-600', 'border-teal-600');
+            btnM.classList.remove('text-gray-500', 'border-transparent');
+            // 非激活态样式
+            btnH.classList.add('text-gray-500', 'border-transparent');
+            btnH.classList.remove('text-teal-600', 'border-teal-600');
+        }
+    }
+
+ // OCR识别并填充表单
+function ocrRecognize(type) {
+    // 自动切换到对应标签页
+    switchTab(type);
+    
+    // 获取文件选择框
+    const fileInput = document.getElementById(type === 'herbarium' ? 'herbarium-image' : 'material-image');
+    const file = fileInput.files[0];
+    if (!file) {
+        alert('请先上传标本图片');
+        return;
+    }
+
+    // 构建FormData
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('type', type);
+
+    // 调用OCR接口
+    fetch('/ocr/recognize', {
+        method: 'POST',
+        credentials: 'include', // 携带登录凭证
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            const data = result.data;
+            const formType = result.type;
+            // 获取当前表单的DOM元素（限定只在当前表单内查找字段）
+            const form = document.getElementById(`form-${formType}`);
+            if (!form) {
+                alert('表单未找到');
+                return;
+            }
+
+            // 1. 填充input/select字段（只在当前表单内）
+            for (const key in data) {
+                const input = form.querySelector(`input[name="${key}"]`);
+                const select = form.querySelector(`select[name="${key}"]`);
+                if (input) {
+                    input.value = data[key] || '';
+                }
+                if (select) {
+                    select.value = data[key] || '';
+                }
+            }
+
+            // 2. 填充textarea字段（只在当前表单内）
+            const textarea = form.querySelector(`textarea[name="efficacy"]`);
+            if (textarea) {
+                textarea.value = data.efficacy || '';
+                textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            alert('OCR识别成功，已自动填充信息');
+        } else {
+            alert('识别失败：' + result.message);
+        }
+    })
+    .catch(error => {
+        console.error('OCR请求失败：', error);
+        alert('OCR识别请求失败，请重试');
+    });
+}
+</script>
+{% endblock %}

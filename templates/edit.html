@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}编辑信息{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">编辑信息</h1>
+        <p class="text-gray-500">修改后，数据状态将重置为“待审核”。</p>
+    </div>
+
+    {% if type == 'herbarium' %}
+    <form action="/edit/herbarium/{{ item.SpecimenID }}" method="POST" enctype="multipart/form-data" class="space-y-6 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+        <div class="bg-gray-50 p-4 rounded text-sm text-gray-600 mb-4">
+            正在编辑标本：<span class="font-bold">{{ item.SpecimenID }}</span> ({{ item.ChineseName }})
+            <br>注意：植物物种信息不可在此修改，请删除后重新录入。
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="form-label">采集日期</label>
+                <input type="date" name="date" value="{{ item.CollectionDate }}" class="input-field">
+            </div>
+            <div>
+                <label class="form-label">采集地点</label>
+                <input type="text" name="location" value="{{ item.Location }}" class="input-field">
+            </div>
+            <div>
+                <label class="form-label">海拔</label>
+                <input type="number" name="altitude" value="{{ item.Altitude }}" class="input-field">
+            </div>
+            <div>
+                <label class="form-label">生境</label>
+                <input type="text" name="habitat" value="{{ item.Habitat }}" class="input-field">
+            </div>
+            <div class="md:col-span-2">
+                <label class="form-label">功能用途</label>
+                <input type="text" name="usage" value="{{ item.Usage_Text }}" class="input-field">
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label">更新图片 (不选则保留原图)</label>
+            <input type="file" name="specimen_image" class="block w-full text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-4 file:py-2 file:rounded-full file:border-0">
+        </div>
+
+        <button type="submit" class="w-full bg-teal-600 text-white py-3 rounded-lg font-bold hover:bg-teal-700">保存修改</button>
+    </form>
+
+    {% else %}
+    <form action="/edit/material/{{ item.MaterialID }}" method="POST" enctype="multipart/form-data" class="space-y-6 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+        <div class="bg-gray-50 p-4 rounded text-sm text-gray-600 mb-4">
+            正在编辑药材：<span class="font-bold">{{ item.MaterialID }}</span>
+        </div>
+
+        <div>
+            <label class="form-label">药材名称</label>
+            <input type="text" name="medicine_name" value="{{ item.MedicineName }}" class="input-field">
+        </div>
+        
+        <div>
+            <label class="form-label">分类</label>
+            <select name="category" class="input-field">
+                <option value="{{ item.Category }}" selected>{{ item.Category }} (当前)</option>
+                <option value="根及根茎类">根及根茎类</option>
+                <option value="全草类">全草类</option>
+                <option value="花及叶类">花及叶类</option>
+                </select>
+        </div>
+
+        <div>
+            <label class="form-label">功效</label>
+            <textarea name="efficacy" rows="3" class="input-field">{{ item.Efficacy }}</textarea>
+        </div>
+
+        <div>
+            <label class="form-label">更新图片</label>
+            <input type="file" name="material_image" class="block w-full text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-4 file:py-2 file:rounded-full file:border-0">
+        </div>
+
+        <button type="submit" class="w-full bg-teal-600 text-white py-3 rounded-lg font-bold hover:bg-teal-700">保存修改</button>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+    .input-field { width: 100%; padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; }
+</style>
+{% endblock %}

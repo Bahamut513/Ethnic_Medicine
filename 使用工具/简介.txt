@@ -1,0 +1,44 @@
+mysql -u root -p
+
+USE Ethnic_Medicine_DB;
+
+-- 1. 查看当前正在使用哪个数据库
+SELECT DATABASE();
+
+-- 2. 查看所有数据库
+SHOW DATABASES;
+
+-- 3. 查看当前数据库的所有表
+SHOW TABLES;
+
+-- 4. 查看表结构确认
+DESCRIBE sys_user;
+
+
+管理员账号
+账号: admin
+密码: 123456
+
+
+
+cd /d "D:\Jwen\Ethnic_Medicine"
+
+venv\Scripts\activate.bat
+
+python app.py
+
+
+
+
+
+注册身份逻辑判断：
+
+如果不填（或填错） -> 注册为 学生 (Student)。
+
+如果填 TEA2025 -> 自动注册为 教师 (Teacher)。
+
+如果填 ADM8888 -> 自动注册为 管理员 (Admin)。
+
+
+
+

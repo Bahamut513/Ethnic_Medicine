@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}标本库 - 民药数智{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-gray-900 mb-4 tracking-tight">数字标本资源库</h1>
+            <p class="text-gray-500 max-w-2xl mx-auto">
+                收录西南民族大学现存的珍贵腊叶标本与药材资源，支持高清浏览与数字化管理。
+            </p>
+        </div>
+
+        <div class="max-w-5xl mx-auto mb-10 bg-white p-5 rounded-2xl shadow-sm border border-gray-200 transition-shadow hover:shadow-md">
+            <form action="/collections" method="GET" class="flex flex-col md:flex-row gap-4 items-end">
+                <div class="flex-1 w-full">
+                    <label class="text-xs text-gray-500 font-bold uppercase mb-2 block tracking-wider">按科属筛选</label>
+                    <div class="relative">
+                        <select name="family" class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-teal-500 focus:border-teal-500 block p-2.5 pr-8 transition-colors">
+                            <option value="all">所有科属</option>
+                            {% for f in options.families %}
+                                <option value="{{ f }}" {% if curr_fam == f %}selected{% endif %}>{{ f }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full">
+                    <label class="text-xs text-gray-500 font-bold uppercase mb-2 block tracking-wider">按采集地筛选</label>
+                    <div class="relative">
+                        <select name="location" class="w-full appearance-none bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-teal-500 focus:border-teal-500 block p-2.5 pr-8 transition-colors">
+                            <option value="all">所有地点</option>
+                            {% for l in options.locations %}
+                                <option value="{{ l }}" {% if curr_loc == l %}selected{% endif %}>{{ l }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full md:w-auto px-6 py-2.5 bg-teal-600 text-white font-medium rounded-xl hover:bg-teal-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 transform active:scale-95">
+                    <i class="fas fa-filter"></i> 筛选
+                </button>
+                <a href="/collections" class="w-full md:w-auto px-6 py-2.5 text-gray-600 bg-gray-100 font-medium rounded-xl hover:bg-gray-200 transition-colors text-center border border-gray-200">
+                    重置
+                </a>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="max-w-5xl mx-auto mb-8">
+                {% for category, message in messages %}
+                  <div class="p-4 rounded-xl flex items-center border shadow-sm {{ 'bg-green-50 text-green-700 border-green-200' if category == 'success' else 'bg-red-50 text-red-700 border-red-200' }}">
+                    <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }} mr-3 text-lg"></i>
+                    {{ message }}
+                  </div>
+                {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="flex justify-center gap-4 mb-10">
+            <button onclick="showList('herbarium')" id="tab-h" class="px-8 py-2.5 rounded-full bg-teal-600 text-white font-bold shadow-lg shadow-teal-500/30 hover:bg-teal-700 hover:shadow-teal-600/40 transition-all transform hover:-translate-y-0.5 focus:outline-none flex items-center gap-2">
+                <i class="fas fa-leaf"></i> 腊叶标本 <span class="bg-white/20 px-2 py-0.5 rounded-full text-xs ml-1">{{ herbarium_list|length }}</span>
+            </button>
+            <button onclick="showList('material')" id="tab-m" class="px-8 py-2.5 rounded-full bg-white text-gray-600 font-bold shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-teal-200 hover:text-teal-600 transition-all focus:outline-none flex items-center gap-2">
+                <i class="fas fa-flask"></i> 药材标本 <span class="bg-gray-100 px-2 py-0.5 rounded-full text-xs ml-1 text-gray-500">{{ material_list|length }}</span>
+            </button>
+        </div>
+
+        <div id="list-herbarium" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 fade-in">
+            {% for item in herbarium_list %}
+            <div class="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 hover:border-teal-100 transition-all duration-300 transform hover:-translate-y-1 flex flex-col">
+                
+                <a href="/detail/herbarium/{{ item.SpecimenID }}" class="relative h-64 overflow-hidden bg-gray-100 block">
+                    {% if item.ImagePath %}
+                        <img src="{{ url_for('static', filename=item.ImagePath) }}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                             alt="{{ item.ChineseName }}">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-50 group-hover:bg-teal-50/30 transition-colors">
+                            <div class="w-16 h-16 rounded-full bg-teal-50 flex items-center justify-center text-teal-300 mb-2 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-leaf text-3xl"></i>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="absolute top-4 right-4 px-3 py-1 bg-white/90 backdrop-blur-md rounded-full text-xs font-bold text-teal-700 shadow-sm uppercase tracking-wide">
+                        腊叶标本
+                    </div>
+                </a>
+                
+                <div class="p-5 flex-grow flex flex-col">
+                    <a href="/detail/herbarium/{{ item.SpecimenID }}" class="block">
+                        <h3 class="text-lg font-bold text-gray-900 mb-1 truncate group-hover:text-teal-600 transition-colors" title="{{ item.ChineseName }}">
+                            {{ item.ChineseName }}
+                        </h3>
+                    </a>
+                    <p class="text-sm text-gray-500 italic font-serif mb-4 truncate" title="{{ item.LatinName }}">
+                        {{ item.LatinName or '暂无学名' }}
+                    </p>
+                    
+                    <div class="mt-auto pt-4 border-t border-gray-50 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded font-mono group-hover:text-gray-600 transition-colors">{{ item.SpecimenID }}</span>
+                        
+                        <div class="flex items-center gap-2">
+                            <a href="/detail/herbarium/{{ item.SpecimenID }}" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-teal-600 hover:bg-teal-500 hover:text-white transition-all" title="查看详情">
+                                <i class="fas fa-eye text-xs"></i>
+                            </a>
+
+                            {% if current_user.is_authenticated and current_user.role in ['Teacher', 'Admin'] %}
+                                <a href="/edit/herbarium/{{ item.SpecimenID }}" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-blue-500 hover:bg-blue-500 hover:text-white transition-all" title="编辑">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
+                                <a href="/delete/herbarium/{{ item.SpecimenID }}" 
+                                   onclick="return confirm('警告：确定要永久删除【{{ item.ChineseName }}】吗？');"
+                                   class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-red-400 hover:bg-red-500 hover:text-white transition-all" title="删除">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+                <div class="col-span-full py-20 text-center bg-white rounded-2xl border border-dashed border-gray-300">
+                    <div class="inline-block p-4 rounded-full bg-gray-50 mb-4">
+                        <i class="fas fa-leaf text-4xl text-gray-300"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium">没有找到符合条件的腊叶标本</p>
+                    <p class="text-sm text-gray-400 mt-1">请尝试切换筛选条件或重置搜索</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div id="list-material" class="hidden grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 fade-in">
+            {% for item in material_list %}
+            <div class="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 hover:border-teal-100 transition-all duration-300 transform hover:-translate-y-1 flex flex-col">
+                
+                <a href="/detail/material/{{ item.MaterialID }}" class="relative h-64 overflow-hidden bg-gray-100 block">
+                    {% if item.ImagePath %}
+                        <img src="{{ url_for('static', filename=item.ImagePath) }}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                             alt="{{ item.MedicineName }}">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-50 group-hover:bg-amber-50/30 transition-colors">
+                            <div class="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center text-amber-300 mb-2 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-flask text-3xl"></i>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="absolute top-4 right-4 px-3 py-1 bg-white/90 backdrop-blur-md rounded-full text-xs font-bold text-amber-600 shadow-sm uppercase tracking-wide">
+                        药材标本
+                    </div>
+                </a>
+                
+                <div class="p-5 flex-grow flex flex-col">
+                    <a href="/detail/material/{{ item.MaterialID }}" class="block">
+                        <h3 class="text-lg font-bold text-gray-900 mb-1 truncate group-hover:text-teal-600 transition-colors">
+                            {{ item.MedicineName }}
+                        </h3>
+                    </a>
+                    <p class="text-xs text-gray-500 mb-4 bg-gray-100 inline-block px-2 py-1 rounded self-start">
+                        {{ item.Category }}
+                    </p>
+                    
+                    <div class="mt-auto pt-4 border-t border-gray-50 flex justify-between items-center">
+                        <span class="text-xs bg-gray-100 text-gray-400 px-2 py-1 rounded font-mono group-hover:text-gray-600 transition-colors">{{ item.MaterialID }}</span>
+                        
+                        <div class="flex items-center gap-2">
+                            <a href="/detail/material/{{ item.MaterialID }}" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-teal-600 hover:bg-teal-500 hover:text-white transition-all">
+                                <i class="fas fa-eye text-xs"></i>
+                            </a>
+
+                            {% if current_user.is_authenticated and current_user.role in ['Teacher', 'Admin'] %}
+                                <a href="/edit/material/{{ item.MaterialID }}" class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-blue-500 hover:bg-blue-500 hover:text-white transition-all">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
+                                <a href="/delete/material/{{ item.MaterialID }}" 
+                                   onclick="return confirm('警告：确定要永久删除【{{ item.MedicineName }}】吗？');"
+                                   class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-red-400 hover:bg-red-500 hover:text-white transition-all">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+                <div class="col-span-full py-20 text-center bg-white rounded-2xl border border-dashed border-gray-300">
+                    <div class="inline-block p-4 rounded-full bg-gray-50 mb-4">
+                        <i class="fas fa-flask text-4xl text-gray-300"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium">没有找到符合条件的药材标本</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function showList(type) {
+        const listH = document.getElementById('list-herbarium');
+        const listM = document.getElementById('list-material');
+        const tabH = document.getElementById('tab-h');
+        const tabM = document.getElementById('tab-m');
+        const countH = tabH.querySelector('span');
+        const countM = tabM.querySelector('span');
+
+        if (type === 'herbarium') {
+            listH.classList.remove('hidden');
+            listM.classList.add('hidden');
+            
+            // 激活态
+            tabH.className = "px-8 py-2.5 rounded-full bg-teal-600 text-white font-bold shadow-lg shadow-teal-500/30 hover:bg-teal-700 hover:shadow-teal-600/40 transition-all transform hover:-translate-y-0.5 focus:outline-none flex items-center gap-2";
+            countH.className = "bg-white/20 px-2 py-0.5 rounded-full text-xs ml-1";
+            
+            // 非激活态
+            tabM.className = "px-8 py-2.5 rounded-full bg-white text-gray-600 font-bold shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-teal-200 hover:text-teal-600 transition-all focus:outline-none flex items-center gap-2";
+            countM.className = "bg-gray-100 px-2 py-0.5 rounded-full text-xs ml-1 text-gray-500";
+            
+        } else {
+            listM.classList.remove('hidden');
+            listH.classList.add('hidden');
+            
+            // 激活态
+            tabM.className = "px-8 py-2.5 rounded-full bg-teal-600 text-white font-bold shadow-lg shadow-teal-500/30 hover:bg-teal-700 hover:shadow-teal-600/40 transition-all transform hover:-translate-y-0.5 focus:outline-none flex items-center gap-2";
+            countM.className = "bg-white/20 px-2 py-0.5 rounded-full text-xs ml-1";
+            
+            // 非激活态
+            tabH.className = "px-8 py-2.5 rounded-full bg-white text-gray-600 font-bold shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-teal-200 hover:text-teal-600 transition-all focus:outline-none flex items-center gap-2";
+            countH.className = "bg-gray-100 px-2 py-0.5 rounded-full text-xs ml-1 text-gray-500";
+        }
+    }
+</script>
+{% endblock %}

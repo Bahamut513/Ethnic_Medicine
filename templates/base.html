@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Digital Ethnic Medicine - 民药数智{% endblock %}</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script>
+  tailwind.config = {
+    darkMode: 'class',  // 保留暗黑模式
+    theme: {
+      extend: {
+        colors: {
+          teal: { 
+            50: '#f0fdfa', 
+            100: '#ccfbf1', 
+            200: '#99f6e4',  // 保留teal-200
+            500: '#14b8a6', 
+            600: '#0d9488', 
+            700: '#0f766e', 
+            900: '#134e4a' 
+          },
+          gray: {
+            850: '#1f2937',  // 保留gray-850
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'Microsoft YaHei', 'sans-serif'] 
+        },
+        boxShadow: {
+          'soft': '0 10px 40px -10px rgba(0,0,0,0.08)',  // 保留自定义阴影
+          'glow': '0 0 20px rgba(20, 184, 166, 0.15)'
+        }
+      }
+    }
+  }
+</script>
+
+    <style>
+        /* 下拉菜单动画 */
+        .dropdown-menu {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: top right;
+        }
+        .dropdown-hidden {
+            opacity: 0;
+            transform: scale(0.95) translateY(-10px);
+            pointer-events: none;
+            display: none;
+        }
+        .dropdown-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            display: block;
+        }
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-sans text-base text-gray-600 antialiased flex flex-col">
+
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center shadow-lg shadow-teal-500/20 group-hover:bg-teal-600 transition-all duration-300">
+                    <i class="fas fa-leaf text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-bold text-gray-900 tracking-tight group-hover:text-teal-600 transition-colors">
+                    民药数智
+                </span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="/" class="text-gray-600 hover:text-teal-600 font-medium transition-colors text-base">首页</a>
+                <a href="/collections" class="text-gray-600 hover:text-teal-600 font-medium transition-colors text-base">标本库</a>
+            </div>
+
+            <div class="hidden md:flex items-center relative">
+                {% if current_user.is_authenticated %}
+                    <div class="relative">
+                        <button id="user-menu-btn" class="flex items-center gap-3 pl-3 pr-1 py-1.5 rounded-full hover:bg-gray-100 transition-all focus:outline-none group">
+                            <div class="text-right hidden lg:block">
+                                <div class="text-sm font-bold text-gray-800 leading-tight">{{ current_user.RealName }}</div>
+                                <div class="text-xs text-teal-600 font-medium mt-0.5">
+                                    {% if current_user.role == 'Admin' %}管理员
+                                    {% elif current_user.role == 'Teacher' %}教师
+                                    {% else %}学生{% endif %}
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-teal-50 group-hover:text-teal-500 transition-colors">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <i class="fas fa-chevron-down text-xs text-gray-300 ml-1 mr-2 group-hover:text-gray-500"></i>
+                        </button>
+
+                        <div id="user-menu-dropdown" class="dropdown-menu dropdown-hidden absolute right-0 top-full mt-3 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 overflow-hidden">
+                            <div class="px-5 py-3 bg-gray-50/50 border-b border-gray-100">
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">个人中心</p>
+                            </div>
+                            
+                            <a href="/dashboard" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                <i class="fas fa-list-alt w-6 text-gray-400 mr-2"></i> 我的提交记录
+                            </a>
+                            
+                            {% if current_user.role in ['Teacher', 'Admin'] %}
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <div class="px-5 py-2">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">管理工作台</p>
+                                </div>
+                                
+                                <a href="/entry" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                    <i class="fas fa-plus-circle w-6 text-teal-500 mr-2"></i> 数据录入
+                                </a>
+                                
+                                <a href="/audit" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                    <i class="fas fa-gavel w-6 text-orange-400 mr-2"></i> 审核数据
+                                </a>
+
+                                {% if current_user.role == 'Admin' %}
+                                <a href="/admin/users" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                    <i class="fas fa-users-cog w-6 text-purple-400 mr-2"></i> 用户管理
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <a href="/entry" class="flex items-center px-5 py-3 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-700 transition-colors">
+                                    <i class="fas fa-plus-circle w-6 text-teal-500 mr-2"></i> 录入数据
+                                </a>
+                            {% endif %}
+
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <a href="/logout" class="flex items-center px-5 py-3 text-sm text-red-500 hover:bg-red-50 transition-colors">
+                                <i class="fas fa-sign-out-alt w-6 text-center mr-2"></i> 退出登录
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="flex items-center gap-4">
+                        <a href="/login" class="text-gray-500 hover:text-teal-600 font-medium transition-colors">登录</a>
+                        <a href="/register" class="bg-teal-500 text-white px-6 py-2.5 rounded-full shadow-lg shadow-teal-500/30 hover:bg-teal-600 hover:shadow-teal-600/30 transition-all font-medium text-sm transform hover:-translate-y-0.5">注册账号</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-500 p-2 hover:text-teal-600 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg">
+             </div>
+    </header>
+
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-gray-100 pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-5 space-y-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center text-white shadow-md shadow-teal-200">
+                        <i class="fas fa-leaf text-sm"></i>
+                    </div>
+                    <span class="text-lg font-bold text-gray-900">Digital Ethnic Medicine</span>
+                </div>
+                <p class="text-base text-gray-500 leading-relaxed max-w-sm">
+                    西南民族大学标本室数字化项目。<br>
+                    致力于利用现代数字技术，保护、传承与展示珍贵的民族医药资源，为科研与教学提供核心数据支持。
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-teal-500 hover:text-white transition-all"><i class="fab fa-weixin"></i></a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-teal-500 hover:text-white transition-all"><i class="fas fa-globe"></i></a>
+                </div>
+            </div>
+            
+            <div class="hidden lg:block lg:col-span-1"></div>
+
+            <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-5">探索</h3>
+                    <ul class="space-y-3 text-[15px] text-gray-500">
+                        <li><a href="/" class="hover:text-teal-600 transition-colors">平台首页</a></li>
+                        <li><a href="/collections" class="hover:text-teal-600 transition-colors">馆藏资源</a></li>
+                        <li><a href="#" class="hover:text-teal-600 transition-colors">高级检索</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-5">关于</h3>
+                    <ul class="space-y-3 text-[15px] text-gray-500">
+                        <li><a href="#" class="hover:text-teal-600 transition-colors">项目背景</a></li>
+                        <li><a href="#" class="hover:text-teal-600 transition-colors">团队介绍</a></li>
+                        <li><a href="#" class="hover:text-teal-600 transition-colors">使用指南</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-5">联系</h3>
+                    <ul class="space-y-3 text-[15px] text-gray-500">
+                        <li>xnmdzb@swun.edu.cn</li>
+                        <li>成都市大件路文星段168号</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-gray-50 flex flex-col md:flex-row items-center justify-between text-sm text-gray-400">
+            <p>© 2025 西南民族大学 民药数智项目组. All rights reserved.</p>
+            <p class="mt-2 md:mt-0">Design with <i class="fas fa-heart text-teal-400 mx-1"></i> & Care</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. 用户下拉菜单交互
+            const userBtn = document.getElementById('user-menu-btn');
+            const userMenu = document.getElementById('user-menu-dropdown');
+            
+            if (userBtn && userMenu) {
+                // 点击按钮切换菜单显示/隐藏
+                userBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止冒泡
+                    if (userMenu.classList.contains('dropdown-hidden')) {
+                        // 显示菜单
+                        userMenu.classList.remove('dropdown-hidden');
+                        userMenu.classList.add('dropdown-visible');
+                    } else {
+                        // 隐藏菜单
+                        userMenu.classList.remove('dropdown-visible');
+                        userMenu.classList.add('dropdown-hidden');
+                    }
+                });
+
+                // 点击页面其他地方关闭菜单
+                document.addEventListener('click', () => {
+                    if (userMenu.classList.contains('dropdown-visible')) {
+                        userMenu.classList.remove('dropdown-visible');
+                        userMenu.classList.add('dropdown-hidden');
+                    }
+                });
+                
+                // 防止点击菜单内部时菜单关闭
+                userMenu.addEventListener('click', (e) => e.stopPropagation());
+            }
+
+            // 2. 移动端菜单交互
+            const mobBtn = document.getElementById('mobile-menu-button');
+            const mobMenu = document.getElementById('mobile-menu');
+            
+            if (mobBtn && mobMenu) {
+                mobBtn.addEventListener('click', () => {
+                    mobMenu.classList.toggle('hidden');
+                    // 切换图标
+                    const icon = mobBtn.querySelector('i');
+                    if (mobMenu.classList.contains('hidden')) {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    } else {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

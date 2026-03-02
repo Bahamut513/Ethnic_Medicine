@@ -1,0 +1,103 @@
+1. 实体与核心属性 (Entities & Attributes)
+我们共有 6 个核心实体：
+(1) 系统用户 (Sys_User)
+主键 (PK): UserID (自增 ID)
+属性:
+Username (账号/学号/工号)
+Password (密码)
+RealName (真实姓名)
+Role (角色：Student / Teacher / Admin)
+(2) 植物物种 (Plant_Species)
+主键 (PK): PlantID (如 P-0001)
+属性:
+ChineseName (中文名)
+LatinName (拉丁学名)
+Family (科名)
+Genus (属名)
+(3) 腊叶标本 (Herbarium_Specimen)
+主键 (PK): SpecimenID (采集号，如 Y-01)
+外键 (FK): PlantID (关联植物), EntryUserID (录入人), AuditUserID (审核人)
+属性:
+ImagePath (图片路径)
+CollectionDate (采集日期)
+Location (采集地)
+Altitude (海拔), Habitat (生境)
+MedicinalName (药材名), Usage_Text (功能用途)
+AuditStatus (状态: Pending/Approved/Rejected)
+(4) 药材标本 (Material_Specimen)
+主键 (PK): MaterialID (药材编号，如 YC-001)
+外键 (FK): PlantID (关联植物), EntryUserID (录入人)
+属性:
+MedicineName (药材名称)
+Category (分类：根/茎/花...)
+Efficacy (功效), Source (来源)
+ImagePath (图片路径)
+AuditStatus (状态)
+(5) 历史采集人 (Historical_Collector)
+主键 (PK): CollectorID
+属性: Name (采集人姓名)
+(6) 采集记录 (Collection_Record) —— 关联表
+用于解决腊叶标本与采集人的 多对多 关系。
+属性: SpecimenID (FK), CollectorID (FK)
+
+2. 实体关系总结 (Relationships)
+1.
+用户 - 录入 (1:N)
+2.
+o
+关系: 一个用户可以录入多个标本。
+o
+o
+连接: Sys_User (UserID) ——> Herbarium_Specimen (EntryUserID)
+o
+3.
+用户 - 审核 (1:N)
+4.
+o
+关系: 一个教师(用户)可以审核多个标本。
+o
+o
+连接: Sys_User (UserID) ——> Herbarium_Specimen (AuditUserID)
+o
+5.
+植物 - 腊叶标本 (1:N)
+6.
+o
+关系: 一种植物（如毛蕊花）可以对应多个不同产地的腊叶标本。
+o
+o
+连接: Plant_Species (PlantID) ——> Herbarium_Specimen (PlantID)
+o
+7.
+植物 - 药材标本 (1:N)
+8.
+o
+关系: 一种植物可以对应多个药材样本（或不同部位）。
+o
+o
+连接: Plant_Species (PlantID) ——> Material_Specimen (PlantID)
+o
+9.
+腊叶标本 - 采集人 (M:N) —— 亮点设计
+10.
+o
+关系: 一个标本可以由多人（张三, 李四）采集；一个人也可以采集多个标本。
+o
+o
+连接: 通过中间表 Collection_Record 实现多对多映射。
+
+
+4. 数据库设计亮点 (答辩加分项)
+在报告中，你可以强调以下几点设计巧思：
+科学分类与实物分离 (3NF)
+我们将“植物物种信息”（科名、学名）单独存表，而不是在每个标本里重复记录。
+好处：如果发现“毛蕊花”的拉丁名写错了，只需要改Plant_Species表一次，所有关联的标本都会自动更新，避免了数据不一致。
+严谨的审核流设计
+标本表设计了AuditStatus（状态）、AuditTime（时间）和AuditUserID（审核人）。
+好处：实现了完整的责任追踪机制，谁录入的、谁审核通过的，一目了然。
+多对多采集人处理
+很多系统只能存一个采集人，我们通过中间表实现了“多人联合采集”的记录。
+好处：真实还原了野外考察的实际情况，数据更专业。
+图片与数据解耦
+数据库只存ImagePath（字符串），图片文件存磁盘。
+好处：保持了数据库的轻量级和高性能，避免数据库因存图片而臃肿崩溃。

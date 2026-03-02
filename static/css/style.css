@@ -1,0 +1,93 @@
+/* static/css/style.css */
+
+:root {
+  /* 基础字号 */
+  --font-size: 16px;
+
+  /* --- 核心颜色变量 (亮色模式) --- */
+  --background: #ffffff;
+  --foreground: #0f172a; /* 深蓝灰文字 */
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* === 这里修改了 Primary 为你的青绿色 === */
+  --primary: #0D9488;       /* Teal-600 */
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0D9488; /* 聚焦时的光圈颜色 */
+
+  --radius: 0.5rem;
+}
+
+/* --- 深色模式 (Dark Mode) --- */
+.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
+
+  --card: #020617;
+  --card-foreground: #f8fafc;
+
+  --popover: #020617;
+  --popover-foreground: #f8fafc;
+
+  --primary: #14B8A6; /* Teal-500 (深色模式下稍微亮一点) */
+  --primary-foreground: #0f172a;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+
+  --destructive: #7f1d1d;
+  --destructive-foreground: #f8fafc;
+
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #14B8A6;
+}
+
+/* --- 全局基础样式 --- */
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--foreground);
+  font-weight: 600; /* medium/bold */
+}
+
+/* 这是一个漂亮的植物背景纹理类 */
+.bg-botanical {
+  background-color: var(--primary); /* 使用主色调作为底色 */
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L45 15L30 30L15 15z M30 30L45 45L30 60L15 45z' fill='%23ffffff' fill-opacity='0.1'/%3E%3C/svg%3E");
+}
